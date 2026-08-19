@@ -1,0 +1,38 @@
+services:
+  # Backend API + Scraper
+  - type: web
+    name: acdyon-scraper-api
+    runtime: node
+    region: oregon
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node src/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false  # Set manually in Render dashboard
+      - key: FRONTEND_URL
+        value: https://acdyon-scraper.onrender.com
+
+  # Frontend (Static Site)
+  - type: web
+    name: acdyon-scraper
+    runtime: static
+    region: oregon
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install; npm run build
+    staticPublishPath: dist
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://acdyon-scraper-api.onrender.com
